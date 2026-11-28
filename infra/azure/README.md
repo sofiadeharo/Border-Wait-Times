@@ -41,40 +41,4 @@ Images are built by GitHub Actions into GitHub Container Registry (`ghcr.io/<you
    Options: `LOCATION=eastus` (if your subscription blocks `southcentralus`),
    `ALLOW_MY_IP=1` (open Postgres to your machine for Power BI Desktop / psql / Adminer).
 
-## Updating the site
 
-Push to `main` → images rebuild → run `infra/azure/deploy.sh` again (each run starts a new
-revision that pulls the latest images). Deploy a specific commit with `IMAGE_TAG=<sha>`.
-
-## Looking at the data
-
-- **Adminer (local)** → System *PostgreSQL*, Server `borderplex-pg.postgres.database.azure.com`,
-  user `bwtadmin`, database `border_wait_times` (deploy once with `ALLOW_MY_IP=1`).
-- `SELECT * FROM user_reports_vs_cbp ORDER BY submitted_at DESC;` — community reports next
-  to the closest CBP reading.
-- **Power BI** → *Get Data → PostgreSQL*, same server and database.
-
-## Moving the local Docker data to Azure (optional)
-
-```bash
-infra/azure/migrate_local_data.sh
-```
-Copies the CBP history and the community reports from the local `cbp_postgres` container to
-Azure (needs the container running and the Azure firewall open to you: deploy once with
-`ALLOW_MY_IP=1`). Rows already on Azure are skipped, so it is safe to re-run.
-
-## Cost (Azure for Students credit)
-
-- Postgres B1ms + 32 GB: covered by the 12-month free offer when eligible, otherwise roughly
-  $12–15/month from the credit. `az postgres flexible-server stop -g borderplex-rg -n borderplex-pg`
-  pauses compute (Azure restarts it automatically after 7 days).
-- Container Apps scale to zero; at this traffic the apps and jobs usually stay inside the
-  monthly free grant. Log Analytics: first 5 GB/month free.
-- When the credit runs out, services stop — there is no surprise bill unless you upgrade.
-- Check spend: Azure portal → *Cost Management*.
-
-## Tear down
-
-```bash
-az group delete -n borderplex-rg   # deletes EVERYTHING in the group, including the shared Postgres
-```
