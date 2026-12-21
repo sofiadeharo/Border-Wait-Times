@@ -114,7 +114,12 @@ export default function PlaygroundPage() {
 
   // Names behind the "Holiday" input, and other calendar context that is NOT a model input.
   const holidayNames = c
-    ? [c.us_federal_holiday_name, c.mx_official_holiday_name, c.us_is_summer_vacation ? 'El Paso ISD summer vacation' : null].filter(
+    ? [
+        c.us_federal_holiday_name,
+        c.mx_official_holiday_name,
+        c.holiday_adjacent_name,
+        c.us_is_summer_vacation ? 'El Paso ISD summer vacation' : null,
+      ].filter(
         Boolean,
       )
     : []
@@ -188,7 +193,7 @@ export default function PlaygroundPage() {
                   <span className="font-sans text-base text-ink-3"> min</span>
                 </p>
                 <p className="mt-2 text-xs text-ink-2">
-                  {f.es_ready_lane ? 'Ready Lane' : 'Standard lane'} · {DAYS[f.dia_semana]} {date} · {hourLabel(f.hour)}
+                  {f.es_ready_lane ? 'Ready Lane' : 'Standard lane'}, {DAYS[f.dia_semana]} {date}, {hourLabel(f.hour)}
                 </p>
               </div>
               <div className="card card-pad">
@@ -222,19 +227,19 @@ export default function PlaygroundPage() {
                 <InputRow
                   label="Holiday"
                   value={f.es_feriado ? 'Yes' : 'No'}
-                  note={holidayNames.length ? holidayNames.join(' · ') : a.holiday_definition}
+                  note={holidayNames.length ? holidayNames.join(', ') : a.holiday_definition}
                 />
                 <InputRow label="School semester active" value={f.semestre_activo ? 'Yes' : 'No'} note="Feb–May and Sep–Nov" />
                 <InputRow
                   label="Weather"
-                  value={`${num(f.hourly_temp_f, 0)}°F · ${f.is_raining ? `${num(f.precip_in, 2)} in rain` : 'no rain'}`}
+                  value={`${num(f.hourly_temp_f, 0)}°F, ${f.is_raining ? `${num(f.precip_in, 2)} in rain` : 'no rain'}`}
                   note={String(c.weather_source ?? '')}
                 />
                 <InputRow label="Daily passenger vehicles" value={num(f.baseline_daily_volume_vehiculos_BOTA, 0)} />
               </dl>
               {otherContext.length > 0 && (
                 <p className="mt-3 text-xs text-ink-3">
-                  Also on this date (context only, not a model input): {otherContext.join(' · ')}
+                  Also on this date (context only, not a model input): {otherContext.join(', ')}
                 </p>
               )}
               {c.calendar_covers_date === false && (
@@ -314,8 +319,9 @@ export default function PlaygroundPage() {
               </p>
               <p>
                 <span className="font-medium text-ink">Holidays.</span> A day counts as a holiday when it is a US federal
-                holiday, a Mexican official holiday, or El Paso ISD summer vacation, the same definition the model was
-                trained with.
+                holiday, a Mexican official holiday, the day before or after one of those, or El Paso ISD summer
+                vacation. The model was trained without the days before and after, so on those days it applies the
+                holiday effect it learned from the holidays themselves.
               </p>
             </div>
             <div className="prose-body space-y-2">
